@@ -41,7 +41,7 @@ jobs:
           username: ubuntu
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "compose.prod.yml"
-          target: "/root/uang-gue/"
+          target: "/var/www/uang-gue/"
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -51,7 +51,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
-            cd /root/uang-gue
+            cd /var/www/uang-gue
 
             # Definisiin nama image buat Docker Compose
             export DOCKER_IMAGE_NAME=ghcr.io/${{ github.repository_owner }}/uang-gue-api
