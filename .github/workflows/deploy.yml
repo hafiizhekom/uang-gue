@@ -2,7 +2,7 @@ name: Build and Push to Registry
 
 on:
   push:
-    branches: [ main, development ]
+    branches: [ main ]
 
 permissions:
   contents: read
