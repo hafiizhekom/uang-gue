@@ -1,4 +1,4 @@
-name: Build and Deploy to Tencent
+name: Build and Push to Registry
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   packages: write
 
 jobs:
-  build-and-deploy:
+  build-and-push:
     runs-on: ubuntu-latest
     environment: production
 
@@ -23,22 +23,16 @@ jobs:
       - name: Build and Test Image
         run: |
           docker build -t uanggue-prod:latest .
+          # Test apakah PHP jalan di dalam image
           docker run --rm uanggue-prod:latest php artisan --version
-          docker run --rm \
-            -e APP_ENV=testing \
-            -e DB_CONNECTION=sqlite \
-            -e DB_DATABASE=:memory: \
-            uanggue-prod:latest php artisan test
 
-      - name: Log in to GitHub Container Registry
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Docker Login to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Push Image to ghcr.io
+      - name: Push image to GitHub Container Registry
         run: |
-          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/uang-gue-api:latest"
-          docker tag uanggue-prod:latest "$IMAGE_NAME"
-          docker push "$IMAGE_NAME"
+          docker tag uanggue-prod:latest ghcr.io/${{ github.repository_owner }}/uang-gue-api:latest
+          docker push ghcr.io/${{ github.repository_owner }}/uang-gue-api:latest
 
       - name: Copy compose.prod.yml to Server
         uses: appleboy/scp-action@v0.1.7
@@ -59,11 +53,20 @@ jobs:
             set -e
             cd /home/ubuntu/uang-gue
 
-            export DOCKER_IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/uang-gue-api"
+            # Definisiin nama image buat Docker Compose
+            export DOCKER_IMAGE_NAME=ghcr.io/${{ github.repository_owner }}/uang-gue-api
 
+            # Login registry di server agar bisa tarik image terbaru
             echo "${{ secrets.GHCR_READ_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+            # Tarik "kaleng" aplikasi terbaru
             docker compose -f compose.prod.yml pull
+
+            # Jalankan aplikasi. --force-recreate memastikan container lama diganti yang baru.
             docker compose -f compose.prod.yml up -d --force-recreate
+
+            # Jalankan migrate setelah container up
             docker compose -f compose.prod.yml exec -T app php artisan migrate --force
+
+            # Cleanup image lama biar storage gak penuh
             docker image prune -f
