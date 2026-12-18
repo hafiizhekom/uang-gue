@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MasterIncomeTypeController;
@@ -57,6 +58,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // --- REPORT ---
         Route::get('/report/{period_id}', [ReportController::class, 'index']);
         Route::get('/report-range', [ReportController::class, 'range']);
+
+        // --- CHATBOT ---
+        Route::post('/chat/extract', [ChatController::class, 'extract']);
     });
 
     // --- AUTH & ME ---

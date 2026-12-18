@@ -40,4 +40,9 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
     ],
 
+    'chatbot' => [
+        'url' => env('CHATBOT_URL', 'http://uang-gue-bot:8001'),
+        'secret' => env('CHATBOT_INTERNAL_TOKEN'),
+    ],
+
 ];
