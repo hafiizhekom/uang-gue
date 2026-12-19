@@ -54,6 +54,8 @@ class User extends AuthenticatableUser
 
 	protected $hidden = [
 		'password',
+        'telegram_id',
+        'telegram_active_project_id',
 		'remember_token'
 	];
 
