@@ -2,8 +2,8 @@
 *.sql
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -13,6 +13,8 @@
 /.vscode
 /.zed
 /.antigravitycli
+/.opencode
+/docs/superpowers
 /auth.json
 /node_modules
 /public/build
@@ -25,3 +27,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /graphify-out
+AGENTS.md

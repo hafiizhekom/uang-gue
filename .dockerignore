@@ -1,9 +1,17 @@
 vendor
 .git
 .env
+.env.*
+!.env.example
 bootstrap/cache/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 node_modules
 *.sql
+*.log
+.antigravitycli
+.opencode
+graphify-out
+AGENTS.md
+docs/superpowers
