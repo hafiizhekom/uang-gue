@@ -27,6 +27,45 @@ class TelegramController extends Controller
         }
     }
 
+    public function status(Request $request)
+    {
+        $user = $request->user();
+        $linked = !is_null($user->telegram_id);
+
+        $activeProject = null;
+        if ($linked && $user->telegram_active_project_id) {
+            $project = $user->projects()
+                ->where('projects.id', $user->telegram_active_project_id)
+                ->first(['projects.id', 'projects.name']);
+
+            if ($project) {
+                $activeProject = [
+                    'id' => $project->id,
+                    'name' => $project->name,
+                ];
+            }
+        }
+
+        return response()->json([
+            'linked' => $linked,
+            'active_project' => $activeProject,
+        ]);
+    }
+
+    public function unlink(Request $request)
+    {
+        $request->user()->forceFill([
+            'telegram_id' => null,
+            'telegram_active_project_id' => null,
+        ])->save();
+
+        return response()->json([
+            'ok' => true,
+            'linked' => false,
+            'message' => 'Akun Telegram berhasil diputuskan.',
+        ]);
+    }
+
     public function linkToken(Request $request)
     {
         $user = $request->user();

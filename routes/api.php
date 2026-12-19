@@ -62,8 +62,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // --- CHATBOT ---
         Route::post('/chat/extract', [ChatController::class, 'extract']);
-        Route::post('/telegram/link-token', [TelegramController::class, 'linkToken']);
     });
+
+    // --- TELEGRAM ---
+    Route::get('/telegram/status', [TelegramController::class, 'status']);
+    Route::post('/telegram/link-token', [TelegramController::class, 'linkToken']);
+    Route::delete('/telegram/unlink', [TelegramController::class, 'unlink']);
 
     // --- AUTH & ME ---
     Route::post('/logout', [AuthController::class, 'logout']);
