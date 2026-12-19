@@ -32,6 +32,14 @@ class ChatController extends Controller
         }
 
         $projectId = $project->id;
+        $draftDate = $validated["draft"]["transaction_date"] ?? now()->toDateString();
+        $initialPeriod = MasterPeriod::where("project_id", $projectId)
+            ->whereDate("start_date", "<=", $draftDate)
+            ->whereDate("end_date", ">=", $draftDate)
+            ->first()
+            ?? MasterPeriod::where("project_id", $projectId)
+                ->latest("end_date")
+                ->first();
 
         $payload = [
             'text' => $validated['text'],
@@ -45,6 +53,7 @@ class ChatController extends Controller
             'detail_tags' => MasterOutcomeDetailTag::where('project_id', $projectId)->get(['id', 'name'])->toArray(),
             'parent_outcomes' => Outcome::where('project_id', $projectId)
                 ->where('has_detail', true)
+                ->when($initialPeriod, fn ($q) => $q->where('master_period_id', $initialPeriod->id))
                 ->latest('date')
                 ->limit(20)
                 ->get(['id', 'title', 'date'])
