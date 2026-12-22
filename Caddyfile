@@ -1,0 +1,12 @@
+{
+	frankenphp
+}
+
+api.uanggue.my.id {
+	root * /var/www/html/public
+	php_server
+}
+
+bot.uanggue.my.id {
+	reverse_proxy uang-gue-bot:8001
+}
